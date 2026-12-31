@@ -1,6 +1,9 @@
 const MIN_WORDS = 6;
 const MAX_CHARACTERS = 240;
 
+// 記法を落とす正規表現は、わざと崩した長い README だと、長さの 2 乗の時間がかかる。
+const MAX_MARKDOWN_CHARACTERS = 50_000;
+
 const SENTENCE_SEGMENTER = new Intl.Segmenter('en', { granularity: 'sentence' });
 
 const COMPLETE_SENTENCE = /^[A-Z].*[.!?]$/;
@@ -20,6 +23,7 @@ const isUsable = (sentence: string): boolean =>
 // Markdown の構文解析はせず、出題に使える文が残る程度に記法を落とす。
 const toBlocks = (markdown: string): string[] =>
   markdown
+    .slice(0, MAX_MARKDOWN_CHARACTERS)
     .replace(/\r/g, '')
     // front matter
     .replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -37,10 +41,10 @@ const toBlocks = (markdown: string): string[] =>
     // [!NOTE] などの囲みの種別
     .replace(/\[!\w+\]/g, '\n\n')
     // 見出しとリンク定義
-    .replace(/^\s*(#|\[[^\]]+\]:).*$/gm, '\n')
+    .replace(/^[ \t]*(#|\[[^\]]+\]:).*$/gm, '\n')
     // 箇条書き、引用、表の区切り
-    .replace(/^\s*([-*+]|\d+[.)])\s+/gm, '\n\n')
-    .replace(/^\s*>\s?/gm, '')
+    .replace(/^[ \t]*([-*+]|\d+[.)])\s+/gm, '\n\n')
+    .replace(/^[ \t]*>\s?/gm, '')
     .replace(/\|/g, '\n\n')
     // 強調とインラインコードの記号
     .replace(/\*+|`+|~~/g, '')

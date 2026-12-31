@@ -58,6 +58,15 @@ describe('toSentences', () => {
       expect(toSentences('It just works.\n\nA fast and tiny scheduler for modern runtimes')).toEqual([]);
     });
 
+    it('空行を挟んだ引用を、前の段落とつなげないこと', () => {
+      expect(toSentences(`User guide\n\n> ${SENTENCE}`)).toEqual([SENTENCE]);
+    });
+
+    it('わざと崩した長い README でも、制限時間のうちに終わること', () => {
+      const lineCount = 100_000;
+      expect(toSentences(' \n'.repeat(lineCount))).toEqual([]);
+    });
+
     it('端末の制御文字と書字方向の指定を落とすこと', () => {
       const markdown = 'This library \u001b]8;;lets you spawn \u202eworkers without blocking\u0007 the main thread.';
       expect(toSentences(markdown)).toEqual(['This library ]8;;lets you spawn workers without blocking the main thread.']);
