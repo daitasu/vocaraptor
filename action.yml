@@ -1,0 +1,50 @@
+name: "vocaraptor"
+description: "Post five English vocabulary questions, made from the READMEs of starred and trending repositories, to Slack."
+author: "daitasu"
+
+branding:
+  icon: "book-open"
+  color: "green"
+
+inputs:
+  keyword:
+    description: "Only use trending repositories that match this search text."
+    required: false
+    default: ""
+  language:
+    description: "Only use trending repositories in this programming language (e.g. typescript)."
+    required: false
+    default: ""
+  stars:
+    description: >
+      GitHub user whose stars are used. Organizations have no stars,
+      so set a user name when an organization owns the repository.
+    required: false
+    default: ${{ github.repository_owner }}
+  model:
+    description: "Claude model that writes the questions. If empty, vocaraptor uses its default model."
+    required: false
+    default: ""
+  anthropic-api-key:
+    description: "Claude API key."
+    required: true
+  slack-webhook-url:
+    description: "Slack incoming webhook URL."
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Post vocabulary questions to Slack
+      shell: bash
+      env:
+        INPUT_KEYWORD: ${{ inputs.keyword }}
+        INPUT_LANGUAGE: ${{ inputs.language }}
+        INPUT_STARS: ${{ inputs.stars }}
+        INPUT_MODEL: ${{ inputs.model }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        SLACK_WEBHOOK_URL: ${{ inputs.slack-webhook-url }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version="$(node -p 'require(process.env.GITHUB_ACTION_PATH + "/package.json").version')"
+        npx --yes "vocaraptor@$version" --slack --keyword="$INPUT_KEYWORD" --language="$INPUT_LANGUAGE" --stars="$INPUT_STARS" --model="$INPUT_MODEL"
