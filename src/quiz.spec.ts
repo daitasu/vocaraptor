@@ -139,8 +139,8 @@ describe('createQuiz', () => {
   });
 
   describe('異常系', () => {
-    it.each(['refusal', 'schema_enforcement_failed', 'max_tokens'])('%s で止まったら、その理由を伝えること', async (reason) => {
-      answer(reason);
+    it.each(['refusal', 'schema_enforcement_failed', 'max_tokens'])('%s で止まったら、答えの形が正しくても使わず、理由を伝えること', async (reason) => {
+      answer(reason, JSON.stringify({ questions: [raw()] }));
       expect(await errorMessage()).toContain(reason);
     });
 
