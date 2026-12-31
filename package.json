@@ -1,0 +1,40 @@
+{
+  "name": "vocaraptor",
+  "version": "0.1.0",
+  "description": "English vocabulary quizzes made from the READMEs of repositories you starred and repositories that are trending.",
+  "keywords": ["english", "vocabulary", "quiz", "github", "cli", "ink", "github-actions", "slack"],
+  "repository": "github:daitasu/vocaraptor",
+  "author": "daitasu",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "vocaraptor": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "tsx src/main.tsx",
+    "prepare": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "ink": "8.0.0",
+    "neverthrow": "8.2.0",
+    "react": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
