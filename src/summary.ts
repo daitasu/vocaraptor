@@ -2,7 +2,7 @@ import { appendFile } from 'node:fs/promises';
 import { ResultAsync } from 'neverthrow';
 import type { Question } from './quiz.ts';
 
-// README や Claude の文に、HTML、リンク、画像、強調を作らせない。URL の :// と www. は、書いただけでリンクになる。
+// URL の :// と www. は、書いただけでリンクになる。
 const escapeMarkdown = (text: string): string => text.replace(/[\\`*_~[\]<>&]|:(?=\/\/)|(?<=www)\./gi, '\\$&');
 
 const toSection = (

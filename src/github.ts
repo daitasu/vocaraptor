@@ -14,7 +14,6 @@ export type TrendOptions = { keyword?: string | undefined; language?: string | u
 
 const REPOS_RESPONSE = z.array(z.object({ full_name: z.string(), html_url: z.string(), private: z.boolean() }));
 
-// gh の失敗理由は、例外の message ではなく stderr に入る。
 const toGhError = (error: unknown): Error => {
   if (!(error instanceof Error)) return new Error(String(error));
   if (error.message === 'spawn gh ENOENT') {
@@ -75,5 +74,4 @@ export const fetchTrends = (options: TrendOptions): ResultAsync<Repo[], Error> =
 
 export const fetchReadme = ({ fullName }: Repo): ResultAsync<string, Error> =>
   ghApi(`repos/${fullName}/readme`, '-H', 'Accept: application/vnd.github.raw')
-    // README が無い repo は、空の README と同じく出題に使えないだけで、失敗ではない。
     .orElse((error) => (isNotFound(error) ? ok('') : errAsync(error)));

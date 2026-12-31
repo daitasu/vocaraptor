@@ -92,7 +92,6 @@ const toQuestion = (raw: RawQuestion, sentences: Sentence[]): Question | null =>
   };
 };
 
-// 出題元は 5 つまでなので、repo ごとに 1 問に絞れば全体も 5 問以下になる。
 export const toQuestions = (rawQuestions: RawQuestion[], sources: Source[]): Question[] => {
   const sentences = numberSentences(sources);
   return rawQuestions

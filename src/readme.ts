@@ -1,7 +1,7 @@
 const MIN_WORDS = 6;
 const MAX_CHARACTERS = 240;
 
-// 記法を落とす正規表現は、わざと崩した長い README だと、長さの 2 乗の時間がかかる。
+// shortcut: 先頭の 5 万文字だけを読む。下の正規表現は、崩れた入力だと長さの 2 乗の時間がかかる。その先の文も使いたくなったら、Markdown パーサーに替える。
 const MAX_MARKDOWN_CHARACTERS = 50_000;
 
 const SENTENCE_SEGMENTER = new Intl.Segmenter('en', { granularity: 'sentence' });
@@ -20,34 +20,41 @@ const isUsable = (sentence: string): boolean =>
   sentence.length <= MAX_CHARACTERS &&
   !NON_LATIN_LETTER.test(sentence);
 
-// Markdown の構文解析はせず、出題に使える文が残る程度に記法を落とす。
+const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/;
+const CODE_FENCE = /^[ \t>]*(`{3,}|~{3,})[\s\S]*?^[ \t>]*\1.*$/gm;
+const HTML_COMMENT = /<!--[\s\S]*?-->/g;
+const HTML_NON_PROSE = /<(pre|table|svg|script|style)\b[\s\S]*?<\/\1>/gi;
+const HTML_BLOCK_TAG = /<\/?(p|div|br|li|h\d|td|tr|summary|details)\b[^>]*>/gi;
+const HTML_INLINE_TAG = /<[^>\n]+>/g;
+const IMAGE = /!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])/g;
+const LINK = /\[([^\]]*)\](\([^)]*\)|\[[^\]]*\])/g;
+const BARE_URL = /https?:\/\/\S+/g;
+const ALERT_LABEL = /\[!\w+\]/g;
+const HEADING_OR_LINK_DEFINITION = /^[ \t]*(#|\[[^\]]+\]:).*$/gm;
+const LIST_MARKER = /^[ \t]*([-*+]|\d+[.)])\s+/gm;
+const QUOTE_MARKER = /^[ \t]*>\s?/gm;
+const TABLE_DIVIDER = /\|/g;
+const EMPHASIS_OR_CODE_MARK = /\*+|`+|~~/g;
+
 const toBlocks = (markdown: string): string[] =>
   markdown
     .slice(0, MAX_MARKDOWN_CHARACTERS)
     .replace(/\r/g, '')
-    // front matter
-    .replace(/^---\n[\s\S]*?\n---\n/, '')
-    // コードブロック
-    .replace(/^[ \t>]*(`{3,}|~{3,})[\s\S]*?^[ \t>]*\1.*$/gm, '\n\n')
-    // HTML
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(pre|table|svg|script|style)\b[\s\S]*?<\/\1>/gi, '\n\n')
-    .replace(/<\/?(p|div|br|li|h\d|td|tr|summary|details)\b[^>]*>/gi, '\n\n')
-    .replace(/<[^>\n]+>/g, '')
-    // 画像、リンク、URL
-    .replace(/!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])/g, '')
-    .replace(/\[([^\]]*)\](\([^)]*\)|\[[^\]]*\])/g, '$1')
-    .replace(/https?:\/\/\S+/g, '')
-    // [!NOTE] などの囲みの種別
-    .replace(/\[!\w+\]/g, '\n\n')
-    // 見出しとリンク定義
-    .replace(/^[ \t]*(#|\[[^\]]+\]:).*$/gm, '\n')
-    // 箇条書き、引用、表の区切り
-    .replace(/^[ \t]*([-*+]|\d+[.)])\s+/gm, '\n\n')
-    .replace(/^[ \t]*>\s?/gm, '')
-    .replace(/\|/g, '\n\n')
-    // 強調とインラインコードの記号
-    .replace(/\*+|`+|~~/g, '')
+    .replace(FRONT_MATTER, '')
+    .replace(CODE_FENCE, '\n\n')
+    .replace(HTML_COMMENT, '')
+    .replace(HTML_NON_PROSE, '\n\n')
+    .replace(HTML_BLOCK_TAG, '\n\n')
+    .replace(HTML_INLINE_TAG, '')
+    .replace(IMAGE, '')
+    .replace(LINK, '$1')
+    .replace(BARE_URL, '')
+    .replace(ALERT_LABEL, '\n\n')
+    .replace(HEADING_OR_LINK_DEFINITION, '\n')
+    .replace(LIST_MARKER, '\n\n')
+    .replace(QUOTE_MARKER, '')
+    .replace(TABLE_DIVIDER, '\n\n')
+    .replace(EMPHASIS_OR_CODE_MARK, '')
     .split(/\n\s*\n/);
 
 export const toSentences = (markdown: string): string[] =>

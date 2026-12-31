@@ -26,8 +26,7 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-// Ink の描画を待つ時間。
-const SETTLE_MS = 40;
+const INK_RENDER_WAIT_MS = 40;
 
 type Session = { screen: () => string; isExited: () => boolean; press: (...keys: string[]) => Promise<void> };
 
@@ -43,14 +42,14 @@ const start = async (): Promise<Session> => {
   const app = render(<App questions={QUESTIONS} />, { stdin, stdout, debug: true, patchConsole: false });
   cleanups.add(app.unmount);
   void app.waitUntilExit().then(() => exits.push(true));
-  await sleep(SETTLE_MS);
+  await sleep(INK_RENDER_WAIT_MS);
   return {
     screen: () => frames.findLast((frame) => frame.trim() !== '') ?? '',
     isExited: () => exits.length > 0,
     press: async (...keys) => {
       for (const key of keys) {
         stdin.write(key);
-        await sleep(SETTLE_MS);
+        await sleep(INK_RENDER_WAIT_MS);
       }
     },
   };

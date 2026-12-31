@@ -5,7 +5,6 @@ import type { Source } from './sources.ts';
 const REPO_A = { fullName: 'acme/alpha', url: 'https://github.com/acme/alpha' };
 const REPO_B = { fullName: 'acme/beta', url: 'https://github.com/acme/beta' };
 
-// 番号は出題元をまたいで続く。alpha の文が 0 と 1、beta の文が 2 になる。
 const SOURCES: Source[] = [
   { repo: REPO_A, sentences: ['The recount is slow.', 'Bots count, but drafts do not (count).'] },
   { repo: REPO_B, sentences: ['Requests fall back to C++ workers.'] },
